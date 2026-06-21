@@ -1,0 +1,10 @@
+{
+  "name":"CardioWard Writer v3",
+  "short_name":"CardioWard",
+  "description":"Generatore cardiologico anonimo per cartella clinica, urgenze e calcolatori rapidi.",
+  "start_url":"./index.html",
+  "display":"standalone",
+  "background_color":"#f6f7fb",
+  "theme_color":"#243b6b",
+  "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]
+}

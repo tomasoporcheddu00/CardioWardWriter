@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#243b6b">
+  <title>CardioWard Writer v3</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="logo" aria-label="CardioWard Writer">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="15" fill="#243b6b"/><path d="M14 33h10l5-12 8 26 5-14h8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="16" r="6" fill="#ff4d4f"/></svg>
+      <div><div>CardioWard Writer <span class="mini">v3.0</span></div><div class="mini">UTIC · Ambulatorio · Urgenza · Lettere</div></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="topbtn" id="themeBtn">Tema</button>
+    <button class="topbtn" id="resetBtn">Reset</button>
+    <button class="topbtn urgent-btn pulse" id="urgentTopBtn">URGENZA</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="card">
+      <h1>Generatore cardiologico anonimo per cartella clinica</h1>
+      <p>Seleziona l'ambito clinico, compila flag/campi numerici, genera testo copiabile per visita, ingresso, diario, consulenza o dimissione. I campi vuoti possono rimanere come puntini.</p>
+      <div class="pillrow">
+        <span class="pill">Nessun dato identificativo</span><span class="pill">Output copiabile</span><span class="pill">Flowchart urgenze</span><span class="pill">Lab con unità automatiche</span><span class="pill">Score manuali + calcoli rapidi</span><span class="pill">Terapie precompilate editabili</span>
+      </div>
+    </div>
+    <div class="card privacy">
+      <strong>Privacy clinica:</strong> non inserire nome, cognome, codice fiscale, numero cartella o altri identificativi. L'app funziona localmente nel browser e non invia dati a server. Per uso clinico, verificare sempre protocolli locali, scheda tecnica dei farmaci e giudizio medico.
+    </div>
+  </section>
+
+  <nav class="card navgrid" aria-label="Navigazione principale">
+    <button class="tabbtn active" data-tab="writer">Scrivi lettera</button>
+    <button class="tabbtn" data-tab="urgent">Urgenza</button>
+    <button class="tabbtn" data-tab="calc">CardioCalc</button>
+    <button class="tabbtn" data-tab="therapy">Terapie</button>
+    <button class="tabbtn" data-tab="checklist">Checklist</button>
+    <button class="tabbtn" data-tab="output">Output</button>
+  </nav>
+
+  <section id="writer" class="section active">
+    <div class="section-title"><div><h2>1. Ambito clinico e documento</h2><p>Da visita semplice a paziente critico: il testo finale si adatta allo scenario.</p></div><button class="smallbtn" id="goOutput1">Genera output</button></div>
+    <div class="card grid">
+      <div class="field col-3"><label>Tipo documento</label><select id="docType"><option>Visita cardiologica ambulatoriale</option><option>Ingresso UTIC/reparto</option><option>Diario clinico breve</option><option>Consulenza cardiologica</option><option>Dimissione sintetica</option><option>Dimissione post-SCA/PCI</option><option>Dimissione post-scompenso</option><option>Nota procedurale/pre-procedura</option></select></div>
+      <div class="field col-3"><label>Ambito / scenario</label><select id="scenario"><option value="visit">Visita cardiologica semplice</option><option value="acs">Sindrome coronarica acuta / infarto</option><option value="ccs">Sospetta sindrome coronarica cronica</option><option value="ahf">Scompenso acuto / shock cardiogeno</option><option value="pe">Embolia polmonare</option><option value="arrest">Arresto cardiaco / post-ROSC</option><option value="storm">Storm aritmico / tachiaritmia ventricolare</option><option value="af">FA/flutter / cardioversione</option><option value="brady">Bradiaritmia / blocco AV</option><option value="elective">Procedura elettiva</option><option value="valve">Valvulopatia / Heart Team</option><option value="perimyocarditis">Miocardite / pericardite</option><option value="endocarditis">Sospetta endocardite</option><option value="prevention">Prevenzione / dislipidemia / ipertensione</option></select></div>
+      <div class="field col-3"><label>Stile output</label><select id="styleMode"><option value="narrative">Narrativo organico</option><option value="balanced">Bilanciato</option><option value="sections">A sezioni brevi</option></select></div>
+      <div class="field col-3"><label>Campi vuoti</label><select id="emptyMode"><option value="dots">Lascia puntini</option><option value="hybrid">Ibrida</option><option value="omit">Ometti campi vuoti</option></select></div>
+      <div class="field col-3"><label>Sesso</label><select id="sex"><option value="">...</option><option value="M">Maschile</option><option value="F">Femminile</option></select></div>
+      <div class="field col-3"><label>Età, anni</label><input id="age" type="number" inputmode="decimal" placeholder="es. 72"></div>
+      <div class="field col-3"><label>Peso, kg</label><input id="weight" type="number" inputmode="decimal" placeholder="es. 82"></div>
+      <div class="field col-3"><label>Altezza, cm</label><input id="height" type="number" inputmode="decimal" placeholder="es. 174"></div>
+      <div class="field col-4"><label>Provenienza</label><select id="source"><option value="">...</option><option>domicilio</option><option>Pronto Soccorso</option><option>altro reparto</option><option>trasferimento da altro ospedale</option><option>ambulatorio</option></select></div>
+      <div class="field col-4"><label>Allergie</label><input id="allergies" placeholder="es. NKDA / mdc iodato / penicillina"></div>
+      <div class="field col-4"><label>Motivo accesso/visita</label><input id="chief" placeholder="es. controllo cardiologico, NSTEMI, dispnea, CVE elettiva"></div>
+    </div>
+
+    <div class="card">
+      <h3>2. Sintomi principali</h3><p class="hint">Se selezioni “nega”, nel testo comparirà automaticamente una frase negativa organica.</p>
+      <div class="grid" id="symptomGrid">
+        <div class="field col-3"><label>Angor/dolore toracico</label><select id="sym_angina"><option value="unknown">...</option><option value="nega">nega</option><option value="present">riferisce</option></select></div>
+        <div class="field col-3"><label>Caratteristiche dolore</label><input id="angina_detail" placeholder="sforzo/riposo, durata, irradiazione"></div>
+        <div class="field col-3"><label>Dispnea</label><select id="sym_dyspnea"><option value="unknown">...</option><option value="nega">nega</option><option value="present">riferisce</option></select></div>
+        <div class="field col-3"><label>NYHA / dettaglio</label><input id="dyspnea_detail" placeholder="NYHA II, EPA, ortopnea..."></div>
+        <div class="field col-3"><label>Cardiopalmo</label><select id="sym_palpit"><option value="unknown">...</option><option value="nega">nega</option><option value="present">riferisce</option></select></div>
+        <div class="field col-3"><label>Dettaglio cardiopalmo</label><input id="palpit_detail" placeholder="durata, regolare/irregolare, trigger"></div>
+        <div class="field col-3"><label>Sincope/presincope</label><select id="sym_syncope"><option value="unknown">...</option><option value="nega">nega</option><option value="present">riferisce</option></select></div>
+        <div class="field col-3"><label>Dettaglio sincope</label><input id="syncope_detail" placeholder="prodromi, trauma, postura"></div>
+        <div class="field col-3"><label>Edemi/ortopnea/PND</label><select id="sym_congestion"><option value="unknown">...</option><option value="nega">nega</option><option value="present">presenti</option></select></div>
+        <div class="field col-3"><label>Dettaglio congestione</label><input id="congestion_detail" placeholder="edemi declivi, ortopnea, PND"></div>
+        <div class="field col-3"><label>Claudicatio</label><select id="sym_claud"><option value="unknown">...</option><option value="nega">nega</option><option value="present">riferisce</option></select></div>
+        <div class="field col-3"><label>Sintomi neurologici</label><select id="sym_neuro"><option value="unknown">...</option><option value="nega">nega</option><option value="present">riferisce</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3. Fattori di rischio e anamnesi cardiovascolare</h3>
+      <div class="grid">
+        <div class="field col-3"><label>Ipertensione</label><select id="rf_htn"><option value="">...</option><option>No</option><option>Sì, in terapia</option><option>Sì, non trattata</option><option>Sì, non controllata</option></select></div>
+        <div class="field col-3"><label>Diabete</label><select id="rf_dm"><option value="">...</option><option>No</option><option>Tipo 2, dieta</option><option>Tipo 2, terapia orale</option><option>Tipo 2, insulina</option><option>Tipo 2, terapia mista</option><option>Tipo 1</option></select></div>
+        <div class="field col-3"><label>Dislipidemia</label><select id="rf_dyslip"><option value="">...</option><option>No</option><option>Sì, non trattata</option><option>Sì, statina</option><option>Sì, combinazione</option><option>Sì, PCSK9/inclisiran</option></select></div>
+        <div class="field col-3"><label>Fumo</label><select id="rf_smoke"><option value="">...</option><option>mai fumatore</option><option>fumatore attivo</option><option>ex fumatore</option></select></div>
+        <div class="field col-3"><label>Familiarità CAD precoce</label><select id="rf_family"><option value="">...</option><option>No</option><option>Sì</option></select></div>
+        <div class="field col-3"><label>CKD nota</label><select id="rf_ckd"><option value="">...</option><option>No</option><option>Sì</option></select></div>
+        <div class="field col-3"><label>CAD/ASCVD nota</label><select id="hx_cad"><option value="">...</option><option>No</option><option>CAD nota</option><option>pregresso STEMI</option><option>pregresso NSTEMI</option><option>pregressa PCI</option><option>pregresso CABG</option><option>stroke/TIA</option><option>PAD/carotidopatia</option><option>polivasculopatia</option></select></div>
+        <div class="field col-3"><label>FA/flutter</label><select id="hx_af"><option value="">...</option><option>No</option><option>FA parossistica</option><option>FA persistente</option><option>FA permanente</option><option>flutter atriale</option></select></div>
+        <div class="field col-3"><label>Scompenso</label><select id="hx_hf"><option value="">...</option><option>No</option><option>HFrEF</option><option>HFmrEF</option><option>HFpEF</option><option>scompenso non classificato</option></select></div>
+        <div class="field col-3"><label>Valvulopatia</label><input id="hx_valve" placeholder="es. SA severa, IM moderata"></div>
+        <div class="field col-3"><label>Device</label><input id="hx_device" placeholder="PM/ICD/CRT, anno"></div>
+        <div class="field col-3"><label>Altra anamnesi rilevante</label><input id="hx_other" placeholder="TEP/TVP, aortopatia, oncologica..."></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>4. Parametri, esame obiettivo, ECG e referti liberi</h3>
+      <div class="grid">
+        <div class="field col-2"><label>PAS</label><input id="sbp" type="number" placeholder="mmHg"></div><div class="field col-2"><label>PAD</label><input id="dbp" type="number" placeholder="mmHg"></div><div class="field col-2"><label>FC</label><input id="hr" type="number" placeholder="bpm"></div><div class="field col-2"><label>SpO₂</label><input id="spo2" type="number" placeholder="%"></div><div class="field col-2"><label>Temp.</label><input id="temp" type="number" step="0.1" placeholder="°C"></div><div class="field col-2"><label>Diuresi</label><input id="urine" placeholder="mL/h o 24h"></div>
+        <div class="field col-4"><label>Stato generale</label><select id="obj_general"><option value="">...</option><option>vigile, orientato e collaborante</option><option>vigile ma dispnoico</option><option>sofferente, sudato</option><option>confuso/sonnolento</option><option>sedato/intubato</option></select></div>
+        <div class="field col-4"><label>Obiettivo CV</label><input id="obj_cv" placeholder="toni, soffi, giugulari, polsi, edemi"></div>
+        <div class="field col-4"><label>Obiettivo torace</label><input id="obj_lung" placeholder="MV, crepitii, sibili, versamenti"></div>
+        <div class="field col-3"><label>Ritmo ECG</label><select id="ecg_rhythm"><option value="">...</option><option>ritmo sinusale</option><option>fibrillazione atriale</option><option>flutter atriale</option><option>tachicardia a QRS stretto</option><option>tachicardia a QRS largo</option><option>ritmo da PM</option><option>BAV</option></select></div>
+        <div class="field col-2"><label>PR ms</label><input id="ecg_pr" type="number"></div><div class="field col-2"><label>QRS ms</label><input id="ecg_qrs" type="number"></div><div class="field col-2"><label>QTc ms</label><input id="ecg_qtc" type="number"></div><div class="field col-3"><label>ST-T / sede</label><input id="ecg_st" placeholder="ST↑/ST↓/T negative/sede"></div>
+        <div class="field col-6"><label>Ecocardiogramma / eco bedside</label><textarea id="echo_text" placeholder="Incolla referto o nota sintetica"></textarea></div>
+        <div class="field col-6"><label>Coronarografia / procedura / imaging</label><textarea id="proc_text" placeholder="Incolla referto CGF, PCI, TC, RX, CMR..."></textarea></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>5. Laboratorio: inserisci solo i numeri, l'app aggiunge unità</h3>
+      <div class="grid">
+        <div class="field col-2"><label>Hb</label><input id="hb" type="number" step="0.1" placeholder="g/dL"></div><div class="field col-2"><label>Ht</label><input id="ht" type="number" step="0.1" placeholder="%"></div><div class="field col-2"><label>GB</label><input id="wbc" type="number" step="0.1" placeholder="10³/µL"></div><div class="field col-2"><label>PLT</label><input id="plt" type="number" placeholder="10³/µL"></div><div class="field col-2"><label>Creatinina</label><input id="creat" type="number" step="0.01" placeholder="mg/dL"></div><div class="field col-2"><label>eGFR</label><input id="egfr" type="number" placeholder="mL/min/1.73m²"></div>
+        <div class="field col-2"><label>Urea</label><input id="urea" type="number" placeholder="mg/dL"></div><div class="field col-2"><label>Na⁺</label><input id="na" type="number" placeholder="mmol/L"></div><div class="field col-2"><label>K⁺</label><input id="k" type="number" step="0.1" placeholder="mmol/L"></div><div class="field col-2"><label>Cl⁻</label><input id="cl" type="number" placeholder="mmol/L"></div><div class="field col-2"><label>Mg²⁺</label><input id="mg" type="number" step="0.1" placeholder="mg/dL"></div><div class="field col-2"><label>Ca²⁺</label><input id="ca" type="number" step="0.1" placeholder="mg/dL"></div>
+        <div class="field col-2"><label>Glicemia</label><input id="glucose" type="number" placeholder="mg/dL"></div><div class="field col-2"><label>HbA1c</label><input id="hba1c" type="number" step="0.1"></div><div class="field col-2"><label>Unità HbA1c</label><select id="hba1c_unit"><option value="%">%</option><option value="mmol/mol">mmol/mol</option></select></div><div class="field col-2"><label>Col. totale</label><input id="tc" type="number" placeholder="mg/dL"></div><div class="field col-2"><label>HDL-C</label><input id="hdl" type="number" placeholder="mg/dL"></div><div class="field col-2"><label>LDL-C</label><input id="ldl" type="number" placeholder="mg/dL"></div>
+        <div class="field col-2"><label>TG</label><input id="tg" type="number" placeholder="mg/dL"></div><div class="field col-2"><label>ApoB</label><input id="apob" type="number" placeholder="mg/dL"></div><div class="field col-2"><label>Lp(a)</label><input id="lpa" type="number" placeholder="mg/dL"></div><div class="field col-2"><label>PCR</label><input id="crp" type="number" step="0.1" placeholder="mg/L"></div><div class="field col-2"><label>PCT</label><input id="pct" type="number" step="0.01" placeholder="ng/mL"></div><div class="field col-2"><label>Lattati</label><input id="lactate" type="number" step="0.1" placeholder="mmol/L"></div>
+        <div class="field col-2"><label>hs-cTn</label><input id="troponin" type="number" placeholder="ng/L"></div><div class="field col-2"><label>NT-proBNP</label><input id="ntprobnp" type="number" placeholder="pg/mL"></div><div class="field col-2"><label>INR</label><input id="inr" type="number" step="0.1"></div><div class="field col-2"><label>aPTT</label><input id="aptt" type="number" placeholder="sec"></div><div class="field col-2"><label>D-dimero</label><input id="ddimer" type="number" placeholder="ng/mL"></div><div class="field col-2"><label>TSH</label><input id="tsh" type="number" step="0.01" placeholder="mIU/L"></div>
+        <div class="field col-2"><label>AST</label><input id="ast" type="number" placeholder="U/L"></div><div class="field col-2"><label>ALT</label><input id="alt" type="number" placeholder="U/L"></div><div class="field col-2"><label>Ferritina</label><input id="ferritin" type="number" placeholder="ng/mL"></div><div class="field col-2"><label>TSAT</label><input id="tsat" type="number" placeholder="%"></div><div class="field col-2"><label>pH</label><input id="ph" type="number" step="0.01"></div><div class="field col-2"><label>pCO₂</label><input id="pco2" type="number" placeholder="mmHg"></div>
+        <div class="field col-2"><label>pO₂</label><input id="po2" type="number" placeholder="mmHg"></div><div class="field col-2"><label>HCO₃⁻</label><input id="hco3" type="number" step="0.1" placeholder="mmol/L"></div><div class="field col-2"><label>BE</label><input id="be" type="number" step="0.1" placeholder="mmol/L"></div><div class="field col-2"><label>FiO₂</label><input id="fio2" type="number" placeholder="%"></div><div class="field col-2"><label>Albumina</label><input id="albumin" type="number" step="0.1" placeholder="g/dL"></div><div class="field col-2"><label>Bilirubina</label><input id="bili" type="number" step="0.1" placeholder="mg/dL"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="urgent" class="section">
+    <div class="card redpanel" id="urgentPanel">
+      <div class="section-title"><div><h2>Percorsi in urgenza</h2><p>Seleziona il contesto: l'app apre il flowchart e genera una nota rapida copiabile.</p></div><button class="smallbtn" id="goOutputUrg">Copia nota urgenza</button></div>
+      <div class="navgrid">
+        <button class="tabbtn urgent-scenario" data-scenario="acs">ACS/Infarto</button>
+        <button class="tabbtn urgent-scenario" data-scenario="ahf">Acute HF/Shock</button>
+        <button class="tabbtn urgent-scenario" data-scenario="pe">Embolia polmonare</button>
+        <button class="tabbtn urgent-scenario" data-scenario="arrest">Arresto/ROSC</button>
+        <button class="tabbtn urgent-scenario" data-scenario="storm">Storm aritmico</button>
+        <button class="tabbtn urgent-scenario" data-scenario="brady">Bradiaritmie</button>
+      </div>
+    </div>
+
+    <div class="card module-card" id="mod_acs">
+      <h3>Flow ACS / Infarto</h3><div class="flowbar"><span class="flowstep">Sintomi/ECG</span><span class="flowstep">STEMI/NSTE-ACS</span><span class="flowstep">stabilità</span><span class="flowstep">troponina/GRACE</span><span class="flowstep">strategia invasiva</span><span class="flowstep">antitrombotici</span></div>
+      <div class="grid"><div class="field col-3"><label>Tipo ACS</label><select id="acs_type"><option value="">...</option><option>STEMI</option><option>NSTEMI</option><option>Angina instabile</option><option>MINOCA/sospetto MINOCA</option><option>dolore toracico dubbio</option></select></div><div class="field col-3"><label>Sede ECG</label><select id="acs_site"><option value="">...</option><option>anteriore</option><option>antero-laterale</option><option>inferiore</option><option>infero-posteriore</option><option>laterale</option><option>posteriore</option><option>ventricolo destro</option><option>diffusa/multiterritoriale</option><option>ECG non diagnostico</option></select></div><div class="field col-3"><label>Esordio</label><input id="acs_onset" placeholder="ore/giorni, tempo stimato"></div><div class="field col-3"><label>Stabilità</label><select id="acs_stability"><option value="">...</option><option>stabile</option><option>dolore persistente</option><option>instabilità emodinamica</option><option>shock</option><option>aritmie maggiori</option><option>post-ROSC</option></select></div><div class="field col-3"><label>Killip</label><select id="killip"><option value="">...</option><option>I</option><option>II</option><option>III</option><option>IV</option></select></div><div class="field col-3"><label>Strategia</label><select id="acs_strategy"><option value="">...</option><option>sala emodinamica immediata/rete STEMI</option><option>coronarografia urgente</option><option>coronarografia precoce</option><option>monitoraggio + troponine seriate</option><option>terapia medica iniziale</option><option>Heart Team/CABG</option></select></div><div class="field col-3"><label>Vaso culprit</label><input id="culprit" placeholder="IVA, Cx, CDx, graft..."></div><div class="field col-3"><label>Rivascolarizzazione</label><select id="revasc"><option value="">...</option><option>PCI con DES</option><option>PCI POBA</option><option>trombectomia/GP IIb/IIIa</option><option>CABG da programmare</option><option>non rivascolarizzato</option><option>coronarie non ostruttive</option></select></div><div class="field col-6"><label>Descrizione CGF/PCI breve</label><textarea id="acs_cath" placeholder="lesioni, flusso TIMI, trattamento, complicanze"></textarea></div><div class="field col-6"><label>Nota antitrombotica/complicanze</label><textarea id="acs_note" placeholder="DAPT, OAC, sanguinamento, accesso vascolare, ecc."></textarea></div></div>
+    </div>
+
+    <div class="card module-card" id="mod_ahf">
+      <h3>Flow Acute HF / Shock cardiogeno</h3><div class="flowbar"><span class="flowstep">EPA/AHF/shock</span><span class="flowstep">wet/dry</span><span class="flowstep">warm/cold</span><span class="flowstep">PA/perfusione</span><span class="flowstep">O₂/NIV</span><span class="flowstep">diuretico/vasoattivi</span></div>
+      <div class="grid"><div class="field col-3"><label>Fenotipo</label><select id="ahf_type"><option value="">...</option><option>EPA ipertensivo</option><option>scompenso acuto congestizio</option><option>shock cardiogeno</option><option>scompenso destro prevalente</option><option>low output</option><option>post-IMA/valvolare acuto</option></select></div><div class="field col-3"><label>Profilo emodinamico</label><select id="ahf_profile"><option value="">...</option><option>wet-warm</option><option>wet-cold</option><option>dry-cold</option><option>dry-warm</option><option>congestione polmonare prevalente</option><option>congestione sistemica prevalente</option></select></div><div class="field col-3"><label>PA/perfusione</label><select id="ahf_bp"><option value="">...</option><option>iperteso</option><option>normoteso</option><option>ipoteso</option><option>shock con ipoperfusione</option><option>lattati elevati</option></select></div><div class="field col-3"><label>Supporto respiratorio</label><select id="resp_support"><option value="">...</option><option>aria ambiente</option><option>ossigenoterapia</option><option>HFNC/alti flussi</option><option>NIV-CPAP</option><option>NIV-BiPAP</option><option>ventilazione invasiva</option></select></div><div class="field col-3"><label>Diuretico/vasodilatatore</label><select id="ahf_diuretic"><option value="">...</option><option>furosemide EV bolo</option><option>furosemide EV infusione</option><option>diuretico sequenziale</option><option>nitroglicerina EV se PA adeguata</option><option>ultrafiltrazione/valutazione nefrologica</option></select></div><div class="field col-3"><label>Inotropo/vasopressore</label><select id="ahf_vaso"><option value="">...</option><option>non necessario</option><option>noradrenalina EV titolata</option><option>dobutamina EV 2–20 mcg/kg/min</option><option>milrinone secondo protocollo</option><option>levosimendan secondo protocollo</option><option>adrenalina EV in shock refrattario/ACLS</option><option>valutazione MCS/Hub shock</option></select></div><div class="field col-3"><label>Trigger sospetto</label><select id="ahf_trigger"><option value="">...</option><option>ischemia/ACS</option><option>aritmia</option><option>ipertensione</option><option>infezione</option><option>non aderenza/iatrogeno</option><option>valvulopatia acuta</option><option>TEP</option><option>altro/non chiaro</option></select></div><div class="field col-3"><label>LVEF</label><input id="lvef" type="number" placeholder="%"></div><div class="field col-12"><label>Nota scompenso/shock</label><textarea id="ahf_note" placeholder="risposta a terapia, diuresi, lattati, eco, piano"></textarea></div></div>
+    </div>
+
+    <div class="card module-card" id="mod_pe">
+      <h3>Flow embolia polmonare</h3><div class="flowbar"><span class="flowstep">sospetto/diagnosi</span><span class="flowstep">stabilità</span><span class="flowstep">RV dysfunction</span><span class="flowstep">biomarcatori</span><span class="flowstep">rischio</span><span class="flowstep">anticoagulazione/riperfusione</span></div>
+      <div class="grid"><div class="field col-3"><label>Quadro TEP</label><select id="pe_type"><option value="">...</option><option>sospetta TEP</option><option>TEP confermata</option><option>TEP massiva/alto rischio</option><option>TEP intermedio-alto rischio</option><option>TEP intermedio-basso rischio</option><option>TEP basso rischio</option></select></div><div class="field col-3"><label>Stabilità</label><select id="pe_stability"><option value="">...</option><option>stabile</option><option>ipotensione</option><option>shock/ostruzione</option><option>arresto/ROSC</option></select></div><div class="field col-3"><label>VD</label><select id="pe_rv"><option value="">...</option><option>non dilatato</option><option>dilatazione/disfunzione VD</option><option>segni di sovraccarico destro</option><option>non valutato</option></select></div><div class="field col-3"><label>Strategia</label><select id="pe_strategy"><option value="">...</option><option>anticoagulazione</option><option>monitoraggio UTIC</option><option>trombolisi sistemica</option><option>trombectomia/catheter-directed therapy</option><option>filtro cavale in casi selezionati</option><option>dimissione precoce/follow-up</option></select></div><div class="field col-12"><label>Nota TEP</label><textarea id="pe_note" placeholder="angio-TC, ecocardio, biomarcatori, sanguinamento, terapia"></textarea></div></div>
+    </div>
+
+    <div class="card module-card" id="mod_arrest">
+      <h3>Flow arresto cardiaco / post-ROSC</h3><div class="flowbar"><span class="flowstep">ritmo</span><span class="flowstep">ACLS</span><span class="flowstep">ROSC</span><span class="flowstep">ECG post-ROSC</span><span class="flowstep">causa</span><span class="flowstep">strategia intensiva</span></div>
+      <div class="grid"><div class="field col-3"><label>Ritmo iniziale</label><select id="ar_rhythm"><option value="">...</option><option>FV</option><option>TV senza polso</option><option>PEA</option><option>asistolia</option><option>non noto</option></select></div><div class="field col-3"><label>Stato</label><select id="ar_status"><option value="">...</option><option>arresto in corso</option><option>ROSC ottenuto</option><option>ROSC instabile</option><option>post-ROSC stabile</option></select></div><div class="field col-2"><label>No-flow min</label><input id="noflow" type="number"></div><div class="field col-2"><label>Low-flow min</label><input id="lowflow" type="number"></div><div class="field col-2"><label>Shock n.</label><input id="shocks" type="number"></div><div class="field col-3"><label>Causa sospetta</label><select id="ar_cause"><option value="">...</option><option>ischemica/ACS</option><option>aritmica primaria</option><option>TEP</option><option>ipossica</option><option>metabolica/elettrolitica</option><option>tamponamento</option><option>dissecazione/aortica</option><option>non chiara</option></select></div><div class="field col-3"><label>Post-ROSC</label><select id="ar_strategy"><option value="">...</option><option>coronarografia urgente</option><option>stabilizzazione emodinamica/ventilatoria</option><option>TC/diagnosi differenziale</option><option>monitoraggio intensivo e neuroprotezione secondo protocollo</option><option>rianimazione/ICU</option></select></div><div class="field col-6"><label>Nota arresto/ROSC</label><textarea id="ar_note" placeholder="farmaci, vie aeree, ECG post-ROSC, outcome immediato"></textarea></div></div>
+    </div>
+
+    <div class="card module-card" id="mod_storm">
+      <h3>Flow storm aritmico</h3><div class="flowbar"><span class="flowstep">tipo aritmia</span><span class="flowstep">stabilità</span><span class="flowstep">trigger</span><span class="flowstep">CVE/defib</span><span class="flowstep">farmaci</span><span class="flowstep">EP/ablazione</span></div>
+      <div class="grid"><div class="field col-3"><label>Aritmia</label><select id="storm_type"><option value="">...</option><option>TV monomorfa sostenuta</option><option>TV polimorfa</option><option>FV ricorrente</option><option>torsione di punta</option><option>scariche ICD appropriate multiple</option><option>scariche ICD inappropriate sospette</option><option>tachicardia a QRS largo non definita</option></select></div><div class="field col-3"><label>Stabilità</label><select id="storm_stability"><option value="">...</option><option>stabile</option><option>instabile</option><option>shock/arresto</option><option>recidivante nonostante terapia</option></select></div><div class="field col-3"><label>Trigger</label><select id="storm_trigger"><option value="">...</option><option>ischemia/ACS</option><option>ipokaliemia/ipomagnesemia</option><option>QT lungo/farmaci</option><option>scompenso</option><option>ICD/device</option><option>non chiaro</option></select></div><div class="field col-3"><label>Trattamento rapido</label><select id="storm_treat"><option value="">...</option><option>CVE/defibrillazione</option><option>amiodarone EV</option><option>lidocaina se ischemico/TV</option><option>magnesio EV</option><option>correzione K/Mg</option><option>sedazione/controllo adrenergico</option><option>valutazione EP/ablazione urgente</option></select></div><div class="field col-12"><label>Nota storm</label><textarea id="storm_note" placeholder="numero episodi, terapia, device, elettroliti, piano EP"></textarea></div></div>
+    </div>
+
+    <div class="card module-card" id="mod_brady">
+      <h3>Flow bradiaritmie / blocchi AV</h3><div class="flowbar"><span class="flowstep">tipo blocco</span><span class="flowstep">sintomi</span><span class="flowstep">reversibili</span><span class="flowstep">atropina/pacing</span><span class="flowstep">PM temporaneo</span><span class="flowstep">PM definitivo</span></div>
+      <div class="grid"><div class="field col-3"><label>Tipo</label><select id="brady_type"><option value="">...</option><option>bradicardia sinusale</option><option>pausa/arresto sinusale</option><option>BAV I grado</option><option>BAV II Mobitz I</option><option>BAV II Mobitz II</option><option>BAV 2:1</option><option>BAV avanzato</option><option>BAV completo</option></select></div><div class="field col-3"><label>Sintomi/instabilità</label><select id="brady_sym"><option value="">...</option><option>asintomatico</option><option>presincope/sincope</option><option>ipotensione</option><option>shock</option><option>scompenso/ischemia</option></select></div><div class="field col-3"><label>Cause reversibili</label><input id="brady_rev" placeholder="farmaci, K, ischemia, vagale..."></div><div class="field col-3"><label>Trattamento</label><select id="brady_treat"><option value="">...</option><option>monitoraggio</option><option>sospensione farmaci bradicardizzanti</option><option>atropina EV se indicata</option><option>pacing transcutaneo</option><option>PM temporaneo transvenoso</option><option>valutazione PM definitivo</option></select></div><div class="field col-12"><label>Nota bradiaritmia</label><textarea id="brady_note"></textarea></div></div>
+    </div>
+
+    <div class="card module-card" id="mod_af">
+      <h3>FA/flutter / cardioversione</h3><div class="flowbar"><span class="flowstep">durata</span><span class="flowstep">stabilità</span><span class="flowstep">anticoagulazione</span><span class="flowstep">TEE se indicato</span><span class="flowstep">rate/rhythm</span><span class="flowstep">follow-up</span></div>
+      <div class="grid"><div class="field col-3"><label>Tipo</label><select id="af_type"><option value="">...</option><option>FA di nuova diagnosi</option><option>FA parossistica</option><option>FA persistente</option><option>FA permanente</option><option>flutter atriale tipico</option><option>flutter atipico</option></select></div><div class="field col-3"><label>Durata</label><select id="af_duration"><option value="">...</option><option><48 h</option><option>>48 h</option><option>ignota</option><option>ricorrente</option></select></div><div class="field col-3"><label>Strategia</label><select id="af_strategy"><option value="">...</option><option>rate control</option><option>rhythm control</option><option>CVE urgente</option><option>CVE elettiva</option><option>TEE + CVE</option><option>ablazione da valutare</option></select></div><div class="field col-3"><label>Anticoagulazione</label><select id="af_oac"><option value="">...</option><option>non in corso</option><option>DOAC in corso</option><option>VKA in corso</option><option>da avviare</option><option>controindicata/da discutere</option></select></div><div class="field col-12"><label>Nota FA/flutter</label><textarea id="af_note"></textarea></div></div>
+    </div>
+
+    <div class="card module-card" id="mod_elective">
+      <h3>Procedura elettiva</h3>
+      <div class="grid"><div class="field col-4"><label>Procedura</label><select id="elective_type"><option value="">...</option><option>coronarografia elettiva</option><option>PCI elettiva</option><option>CVE elettiva</option><option>ablazione FA elettiva</option><option>SEF/ablazione elettiva</option><option>impianto/sostituzione device</option><option>TEE</option><option>TAVI/strutturale</option></select></div><div class="field col-4"><label>Anticoagulanti/antiaggreganti</label><input id="elective_antithrom" placeholder="DOAC, VKA, DAPT, sospensione"></div><div class="field col-4"><label>Check principale</label><input id="elective_check" placeholder="consenso, digiuno, eGFR, allergie..."></div><div class="field col-12"><label>Nota procedura elettiva</label><textarea id="elective_note"></textarea></div></div>
+    </div>
+
+    <div class="card module-card" id="mod_ccs"><h3>CCS / sospetta ischemia cronica</h3><div class="grid"><div class="field col-4"><label>Clinical likelihood</label><select id="ccs_likelihood"><option value="">...</option><option>molto bassa ≤5%</option><option>bassa >5–15%</option><option>moderata >15–50%</option><option>alta >50–85%</option><option>molto alta >85%</option></select></div><div class="field col-4"><label>Test proposto</label><select id="ccs_test"><option value="">...</option><option>CCTA/coronaro-TC</option><option>imaging funzionale</option><option>coronarografia invasiva</option><option>monitoraggio/diagnosi alternativa</option><option>percorso ANOCA/INOCA</option></select></div><div class="field col-4"><label>Nota CCS</label><input id="ccs_note"></div></div></div>
+    <div class="card module-card" id="mod_valve"><h3>Valvulopatie / Heart Team</h3><div class="grid"><div class="field col-3"><label>Valvola</label><select id="valve_type"><option value="">...</option><option>stenosi aortica</option><option>insufficienza aortica</option><option>insufficienza mitralica</option><option>stenosi mitralica</option><option>insufficienza tricuspidale</option><option>protesi valvolare</option></select></div><div class="field col-3"><label>Severità</label><select id="valve_sev"><option value="">...</option><option>lieve</option><option>moderata</option><option>severa</option><option>severa low-flow/low-gradient</option><option>non definita</option></select></div><div class="field col-3"><label>Sintomi</label><select id="valve_sym"><option value="">...</option><option>asintomatico</option><option>dispnea</option><option>angina</option><option>sincope</option><option>scompenso</option></select></div><div class="field col-3"><label>Next step</label><select id="valve_plan"><option value="">...</option><option>follow-up eco</option><option>eco stress/approfondimento</option><option>TC TAVI</option><option>coronarografia</option><option>Heart Team</option><option>chirurgia/TAVI/TEER da discutere</option></select></div><div class="field col-12"><label>Nota valvulopatia</label><textarea id="valve_note"></textarea></div></div></div>
+    <div class="card module-card" id="mod_perimyocarditis"><h3>Miocardite / pericardite</h3><div class="grid"><div class="field col-3"><label>Quadro</label><select id="peri_type"><option value="">...</option><option>pericardite acuta</option><option>miopericardite</option><option>perimiocardite</option><option>miocardite acuta</option><option>miocardite fulminante</option></select></div><div class="field col-3"><label>Red flags</label><select id="peri_red"><option value="">...</option><option>assenti</option><option>febbre elevata</option><option>versamento importante/tamponamento</option><option>troponina/FE alterata</option><option>aritmie/sincope</option><option>instabilità emodinamica</option></select></div><div class="field col-3"><label>Imaging</label><select id="peri_img"><option value="">...</option><option>TTE</option><option>CMR</option><option>TC/coronarografia per DD</option><option>biopsia in centro esperto</option></select></div><div class="field col-3"><label>Piano</label><input id="peri_plan" placeholder="colchicina/FANS/CMR/ricovero"></div></div></div>
+    <div class="card module-card" id="mod_endocarditis"><h3>Sospetta endocardite</h3><div class="grid"><div class="field col-4"><label>Contesto</label><select id="endo_context"><option value="">...</option><option>valvola nativa</option><option>protesi valvolare</option><option>device/CIED</option><option>emocolture positive</option><option>febbre senza focus</option></select></div><div class="field col-4"><label>Work-up</label><select id="endo_work"><option value="">...</option><option>emocolture x3 + TTE</option><option>TEE</option><option>TC/PET-CT secondo contesto</option><option>Endocarditis Team</option></select></div><div class="field col-4"><label>Complicanze</label><input id="endo_comp" placeholder="scompenso, embolie, ascesso..."></div></div></div>
+    <div class="card module-card" id="mod_prevention"><h3>Prevenzione / lipidologia / ipertensione</h3><div class="grid"><div class="field col-3"><label>Rischio CV</label><select id="cv_risk"><option value="">auto/...</option><option>basso</option><option>moderato</option><option>alto</option><option>molto alto</option></select></div><div class="field col-3"><label>SCORE2 già calcolato</label><input id="score2" type="number" step="0.1" placeholder="%"></div><div class="field col-3"><label>SCORE2-OP</label><input id="score2op" type="number" step="0.1" placeholder="%"></div><div class="field col-3"><label>SCORE2-Diabetes</label><input id="score2dm" type="number" step="0.1" placeholder="%"></div><div class="field col-12"><label>Nota prevenzione</label><textarea id="prev_note"></textarea></div></div></div>
+  </section>
+
+  <section id="calc" class="section">
+    <div class="section-title"><div><h2>CardioCalc</h2><p>Calcoli rapidi e interpretazioni copiabili. Gli score complessi possono essere inseriti manualmente se già calcolati.</p></div><button class="smallbtn" id="recalcBtn">Ricalcola</button></div>
+    <div class="card calc-grid" id="metrics"></div>
+    <div class="card">
+      <h3>Score manuali già calcolati</h3>
+      <div class="grid"><div class="field col-2"><label>GRACE</label><input id="grace" type="number"></div><div class="field col-2"><label>TIMI</label><input id="timi" type="number"></div><div class="field col-2"><label>PRECISE-DAPT</label><input id="precise" type="number"></div><div class="field col-2"><label>DAPT score</label><input id="dapt" type="number"></div><div class="field col-2"><label>SCAI shock</label><select id="scai"><option value="">...</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div><div class="field col-2"><label>Altro score</label><input id="other_score"></div></div>
+    </div>
+    <div class="card" id="alertsBox"><h3>Alert clinici rapidi</h3><div id="alerts"></div></div>
+  </section>
+
+  <section id="therapy" class="section">
+    <div class="section-title"><div><h2>Terapie precompilate</h2><p>Scegli classe e schema, poi modifica liberamente. I preset sono modelli: verificare indicazione, dosi, eGFR, interazioni, schede tecniche e protocolli locali.</p></div><button class="smallbtn" id="copyTherapyBtn">Copia terapia</button></div>
+    <div class="card drug-row">
+      <div class="field"><label>Classe</label><select id="drugClass"></select></div>
+      <div class="field"><label>Schema</label><select id="drugPreset"></select></div>
+      <button class="smallbtn" id="addDrugBtn">Aggiungi</button>
+    </div>
+    <div class="card grid">
+      <div class="field col-12"><label>Terapia domiciliare / dimissione</label><textarea class="therapy-list" id="therapyText" placeholder="Aggiungi preset o incolla terapia. Esempio: BISOPROLOLO 2,5 mg 1 cp ore 8"></textarea></div>
+      <div class="field col-12"><label>Note terapia / modifiche</label><textarea id="therapyNote" placeholder="es. ottimizzazione GDMT, rivalutare DOAC, controllo K/creatinina..."></textarea></div>
+    </div>
+  </section>
+
+  <section id="checklist" class="section">
+    <div class="section-title"><div><h2>Checklist e blocchi rapidi</h2><p>Blocchi pensati per essere copiati in cartella o inseriti nel piano.</p></div></div>
+    <div class="card grid">
+      <div class="field col-4"><label>Checklist</label><select id="checkType"><option value="coro">Coronarografia elettiva</option><option value="cve">CVE elettiva</option><option value="afablation">Ablazione FA</option><option value="device">Device</option><option value="acsdischarge">Dimissione post-SCA/PCI</option><option value="hfdischarge">Dimissione post-scompenso</option><option value="tee">TEE</option></select></div>
+      <div class="field col-8"><label>Blocco checklist</label><textarea id="checkOutput" readonly></textarea></div>
+      <div class="col-12 toolbar"><button class="copybtn" id="copyCheckBtn">Copia checklist</button></div>
+    </div>
+    <div class="card grid">
+      <div class="field col-4"><label>Smart text block</label><select id="blockType"><option value="stable">Stabilità clinica</option><option value="postpci">Decorso post-PCI</option><option value="hfbetter">Scompenso migliorato</option><option value="planacs">Piano ACS iniziale</option><option value="planhf">Piano AHF iniziale</option><option value="followup">Follow-up generico</option></select></div>
+      <div class="field col-8"><label>Blocco testo</label><textarea id="blockOutput" readonly></textarea></div>
+      <div class="col-12 toolbar"><button class="copybtn" id="copyBlockBtn">Copia blocco</button></div>
+    </div>
+  </section>
+
+  <section id="output" class="section">
+    <div class="section-title"><div><h2>Output copiabile</h2><p>Testo finale per cartella clinica. Puoi copiare tutto o solo singole sezioni.</p></div><button class="smallbtn" id="generateBtn">Rigenera</button></div>
+    <div class="output-wrap">
+      <div class="card"><div class="toolbar"><button class="copybtn" data-copy="mainOutput">Copia tutto</button><button class="smallbtn" id="printBtn">Stampa/PDF</button><button class="smallbtn" id="downloadTxtBtn">Scarica .txt</button></div><div class="output-box" id="mainOutput"></div></div>
+      <aside class="sidebox">
+        <div class="card"><h3>Copia sezioni</h3><button class="copybtn" data-copy="labOutput">Solo laboratorio</button><button class="copybtn" data-copy="therapyOutput">Solo terapia</button><button class="copybtn" data-copy="planOutput">Solo piano</button><button class="copybtn" data-copy="urgentOutput">Solo urgenza</button><button class="copybtn" data-copy="calcOutput">Solo calcoli/score</button></div>
+        <div class="card"><h3>Anteprime sezioni</h3><p class="mini"><strong>Lab</strong></p><div class="output-box" style="min-height:90px" id="labOutput"></div><p class="mini"><strong>Terapia</strong></p><div class="output-box" style="min-height:90px" id="therapyOutput"></div><p class="mini"><strong>Piano</strong></p><div class="output-box" style="min-height:90px" id="planOutput"></div><p class="mini"><strong>Urgenza</strong></p><div class="output-box" style="min-height:90px" id="urgentOutput"></div><p class="mini"><strong>Calcoli</strong></p><div class="output-box" style="min-height:90px" id="calcOutput"></div></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="card source-list">
+    <strong>Base documentale e limiti:</strong> strumento personale/didattico basato su linee guida ESC/EACTS e pratica clinica cardiologica; non sostituisce responsabilità prescrittiva, protocolli locali, valutazione bedside, schede tecniche e decisione condivisa. Fonti principali: ESC ACS 2023, FA 2024, CCS 2024, HF 2021/2023, ipertensione 2024, patologie arteriose/aortiche 2024, valvulopatie 2025, miocarditi/pericarditi 2025, endocardite 2023, documenti EHRA DOAC.
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
